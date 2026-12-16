@@ -6,3 +6,6 @@ out/
 .idea/
 *.user
 .DS_Store
+# scripts/build.sh -d and scripts/package.sh
+/delivery/
+/dist/
