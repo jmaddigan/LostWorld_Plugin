@@ -11,7 +11,7 @@ LostWorldAudioProcessor::LostWorldAudioProcessor()
     // Connect each control to its parameter, and listen for changes to it
     for (size_t i = 0; i < controls.size(); i++)
     {
-        const auto& info = LostWorldParams::kEffectParams[i];
+        const auto& info = LostWorldParams::kLostWorldParams[i];
 
         controls[i].info  = &info;
         controls[i].value = apvts.getRawParameterValue (info.juceParam);
@@ -66,13 +66,13 @@ void LostWorldAudioProcessor::sendChangedParams()
         if (info.wire == LostWorldParams::Wire::F32)
         {
             float data = value;
-            // insert lib here: effect_Set (info.module, info.param, sizeof (data), &data)
+            // insert lib here: lostworld_Set (info.module, info.param, sizeof (data), &data)
             juce::ignoreUnused (data);
         }
         else
         {
             auto data = static_cast<std::uint32_t> (juce::roundToInt (value));
-            // insert lib here: effect_Set (info.module, info.param, sizeof (data), &data)
+            // insert lib here: lostworld_Set (info.module, info.param, sizeof (data), &data)
             juce::ignoreUnused (data);
         }
     }
@@ -84,11 +84,16 @@ void LostWorldAudioProcessor::sendChangedParams()
 
 void LostWorldAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    juce::ignoreUnused (sampleRate, samplesPerBlock);
+    const auto Fs      = static_cast<float> (sampleRate);
+    const auto maxNspc = static_cast<size_t> (samplesPerBlock);
 
-    // insert lib here: effect_DeInit (tear down any previous instance before its memory is replaced)
-    // insert function here: effect memory size (REFCODE_Effect_GetBufferSize) and allocation
-    // insert lib here: effect_Init
+    // insert lib here: lostworld_DeInit (tear down any previous instance before its memory is replaced)
+    const size_t memSize = LostWorld::lostWorld_GetBufferSize (Fs, maxNspc);
+    lostWorldMemory.allocate (memSize, true);
+
+    const auto ret = lostWorld.lostworld_Init (Fs, maxNspc, lostWorldMemory.getData(), memSize);
+    jassert (ret == MODULE_ERROR {});   // 0 = NO_ERROR (the name is a macro in <windows.h>)
+    juce::ignoreUnused (ret);
     // insert function here: setLatencySamples, if the effect has latency
 
     // The effect starts at its own defaults: send every control's value on the first block
@@ -97,13 +102,13 @@ void LostWorldAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
 
 void LostWorldAudioProcessor::releaseResources()
 {
-    // insert lib here: effect_DeInit
+    // insert lib here: lostworld_DeInit
     // insert function here: free the effect memory
 }
 
 void LostWorldAudioProcessor::reset()
 {
-    // insert lib here: effect_Reset
+    // insert lib here: lostworld_Reset
 }
 
 bool LostWorldAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -125,9 +130,23 @@ void LostWorldAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
 
     sendChangedParams();
 
-    // insert lib here: effect_Process, in place on the buffer's channels. At most the maxNspc given to
-    // effect_Init per call: a host may send a bigger block than prepareToPlay promised, so split it.
-    // Until then the audio passes through untouched.
+    // In place on the buffer's channels. At most the maxNspc given to lostworld_Init per call:
+    // a host may send a bigger block than prepareToPlay promised, so split it.
+    const int nbChannels = juce::jmin (buffer.getNumChannels(), static_cast<int> (LostWorld::LOSTWORLD_NB_CHANNELS_MAX));
+    const int maxNspc    = juce::jmax (1, getBlockSize());   // samplesPerBlock from prepareToPlay
+
+    for (int i = 0; i < buffer.getNumSamples(); i += maxNspc)
+    {
+        const int nspc = juce::jmin (maxNspc, buffer.getNumSamples() - i);
+
+        float* channels[LostWorld::LOSTWORLD_NB_CHANNELS_MAX] = {};
+        for (int ch = 0; ch < nbChannels; ++ch)
+            channels[ch] = buffer.getWritePointer (ch, i);
+
+        const auto ret = lostWorld.lostworld_Process (channels, channels, static_cast<size_t> (nspc), static_cast<size_t> (nbChannels));
+        jassert (ret == MODULE_ERROR {});
+        juce::ignoreUnused (ret);
+    }
 }
 
 // ================================================================================================

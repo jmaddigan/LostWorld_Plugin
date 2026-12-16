@@ -7,7 +7,7 @@
 #define REFCODE_VERSION_MINOR 0
 #define REFCODE_VERSION_PATCH 1
 
-enum class REFCODE_ERROR : std::uint32_t {
+enum class MODULE_ERROR : std::uint32_t {
     NO_ERROR = 0,
     SIZE_ERROR,
     CONFIG_ERROR,
@@ -17,9 +17,12 @@ enum class REFCODE_ERROR : std::uint32_t {
     NULL_PTR_ERROR,
     INPUT_WAV_ERROR,
     OUTPUT_WAV_ERROR,
-    JSON_ERROR
+    SCRATCH_BUFFER_ERROR
     // Make full list of error codes
 };
+
+#define LEFT_CHANNEL  0
+#define RIGHT_CHANNEL 1
 
 #if ! defined (TRUE)
 #define TRUE  1

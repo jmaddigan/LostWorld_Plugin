@@ -3,28 +3,28 @@
 #include "Gain.h"
 #include "GainParams.h"
 
-size_t Gain::REFCODE_Gain_GetMemSize()
+size_t Gain::gain_GetMemSize()
 {
     size_t ret = sizeof(Gain);
     return ret;
 }
 
-size_t Gain::REFCODE_Gain_GetScratchSize()
+size_t Gain::gain_GetScratchSize()
 {
     size_t ret = 0; // Gain works sample-to-sample, no working buffer
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_Init(float Fs, void* pMem, size_t memSize)
+MODULE_ERROR Gain::gain_Init(float Fs, void* pMem, size_t memSize)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
 
     (void)pMem;     // Gain needs no buffers
     (void)memSize;
 
     if (Fs <= 0.0f)
     {
-        ret = REFCODE_ERROR::PARAMETER_ERROR;
+        ret = MODULE_ERROR::PARAMETER_ERROR;
     }
     else
     {
@@ -39,9 +39,9 @@ REFCODE_ERROR Gain::gain_Init(float Fs, void* pMem, size_t memSize)
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_Reset()
+MODULE_ERROR Gain::gain_Reset()
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
 
     // The smoothing's target: the gain while enabled, unity while not (as gain_Process)
     float target = 1.0f;
@@ -54,13 +54,13 @@ REFCODE_ERROR Gain::gain_Reset()
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_Set(uint16_t ParamID, size_t data_length, void* data)
+MODULE_ERROR Gain::gain_Set(uint16_t ParamID, size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
 
     if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -70,9 +70,9 @@ REFCODE_ERROR Gain::gain_Set(uint16_t ParamID, size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_do_set(uint16_t ParamID, size_t data_length, void* data)
+MODULE_ERROR Gain::gain_do_set(uint16_t ParamID, size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     switch (ParamID)
     {
         case REFCODE_gainParam::ENABLE:
@@ -92,22 +92,22 @@ REFCODE_ERROR Gain::gain_do_set(uint16_t ParamID, size_t data_length, void* data
             break;
 
         default:
-            ret = REFCODE_ERROR::PARAMID_ERROR;
+            ret = MODULE_ERROR::PARAMID_ERROR;
             break;
     }
     return ret;
 }
 
-REFCODE_ERROR Gain::set_enable(size_t data_length, void* data)
+MODULE_ERROR Gain::set_enable(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(enable))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -116,16 +116,16 @@ REFCODE_ERROR Gain::set_enable(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::set_gain(size_t data_length, void* data)
+MODULE_ERROR Gain::set_gain(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(float))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -133,7 +133,7 @@ REFCODE_ERROR Gain::set_gain(size_t data_length, void* data)
         // isfinite first: NaN fails both range comparisons, so on its own the range check let it through
         if (!std::isfinite(db) || db < GAIN_MIN_DB || db > GAIN_MAX_DB)
         {
-            ret = REFCODE_ERROR::PARAMETER_ERROR;
+            ret = MODULE_ERROR::PARAMETER_ERROR;
         }
         else
         {
@@ -143,16 +143,16 @@ REFCODE_ERROR Gain::set_gain(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::set_alpha(size_t data_length, void* data)
+MODULE_ERROR Gain::set_alpha(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(alpha))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -162,23 +162,23 @@ REFCODE_ERROR Gain::set_alpha(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::set_smoothingType(size_t data_length, void* data)
+MODULE_ERROR Gain::set_smoothingType(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(smoothingType))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
         GainSmoothingType value = *static_cast<const GainSmoothingType*>(data);
         if (value >= GainSmoothingType::GAIN_NB_SMOOTHING_TYPES)
         {
-            ret = REFCODE_ERROR::PARAMETER_ERROR;
+            ret = MODULE_ERROR::PARAMETER_ERROR;
         }
         else
         {
@@ -188,13 +188,13 @@ REFCODE_ERROR Gain::set_smoothingType(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_Get(uint16_t ParamID, size_t data_length, void* data)
+MODULE_ERROR Gain::gain_Get(uint16_t ParamID, size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
 
     if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -204,9 +204,9 @@ REFCODE_ERROR Gain::gain_Get(uint16_t ParamID, size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_do_get(uint16_t ParamID, size_t data_length, void* data)
+MODULE_ERROR Gain::gain_do_get(uint16_t ParamID, size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     switch (ParamID)
     {
         case REFCODE_gainParam::ENABLE:
@@ -226,22 +226,22 @@ REFCODE_ERROR Gain::gain_do_get(uint16_t ParamID, size_t data_length, void* data
             break;
 
         default:
-            ret = REFCODE_ERROR::PARAMID_ERROR;
+            ret = MODULE_ERROR::PARAMID_ERROR;
             break;
     }
     return ret;
 }
 
-REFCODE_ERROR Gain::get_enable(size_t data_length, void* data)
+MODULE_ERROR Gain::get_enable(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(enable))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -250,16 +250,16 @@ REFCODE_ERROR Gain::get_enable(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::get_gain(size_t data_length, void* data)
+MODULE_ERROR Gain::get_gain(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(float))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -268,23 +268,23 @@ REFCODE_ERROR Gain::get_gain(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::get_alpha(size_t data_length, void* data)
+MODULE_ERROR Gain::get_alpha(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(alpha))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
         // Report back in milliseconds, matching what set_alpha accepts.
         float ms = 0.0f;
         ret = attackReleaseToMs(alpha, static_cast<unsigned int>(m_sampleRate + 0.5f), &ms);
-        if (ret == REFCODE_ERROR::NO_ERROR)
+        if (ret == MODULE_ERROR::NO_ERROR)
         {
             *static_cast<float*>(data) = ms;
         }
@@ -292,16 +292,16 @@ REFCODE_ERROR Gain::get_alpha(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::get_smoothingType(size_t data_length, void* data)
+MODULE_ERROR Gain::get_smoothingType(size_t data_length, void* data)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (data_length != sizeof(smoothingType))
     {
-        ret = REFCODE_ERROR::SIZE_ERROR;
+        ret = MODULE_ERROR::SIZE_ERROR;
     }
     else if (data == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else
     {
@@ -310,13 +310,13 @@ REFCODE_ERROR Gain::get_smoothingType(size_t data_length, void* data)
     return ret;
 }
 
-REFCODE_ERROR Gain::gain_Process(float *pIn, float *pOut, size_t nspc)
+MODULE_ERROR Gain::gain_Process(float *pIn, float *pOut, size_t nspc)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
 
     if (pIn == nullptr || pOut == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else if (enable == 0 && (smoothingType == GainSmoothingType::GAIN_NO_SMOOTHING || y_1 == 1.0f))
     {

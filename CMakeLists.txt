@@ -93,18 +93,30 @@ target_sources(LostWorld PRIVATE
     # Source/UI/<Component>/<Component>.cpp
 )
 
-# The DSP: the main effect, and the refcode modules it runs.
+# The DSP: the main effect, and the modules it runs.
 # To add a module: its .cpp here and its folder in the include directories below.
 target_sources(LostWorld PRIVATE
-    modules/Effect/Effect.cpp
-    modules/Refcode/Gain/Gain.cpp
+    modules/LostWorld/LostWorld.cpp
+    modules/Modules/Gain/Gain.cpp
+    modules/Modules/DelayLine/DelayLine.cpp
+    modules/Modules/Degeneration/Soften/Soften.cpp
+    modules/Modules/Degeneration/Drift/Drift.cpp
+    modules/Modules/Degeneration/Blur/Blur.cpp
+    modules/Modules/Degeneration/Fade/Fade.cpp
+    modules/Modules/Degeneration/Grit/Grit.cpp
 )
 
 target_include_directories(LostWorld PRIVATE
     Source
-    modules/Effect
-    modules/Refcode/utils
-    modules/Refcode/Gain
+    modules/LostWorld
+    modules/Modules/utils
+    modules/Modules/Gain
+    modules/Modules/DelayLine
+    modules/Modules/Degeneration/Soften
+    modules/Modules/Degeneration/Drift
+    modules/Modules/Degeneration/Blur
+    modules/Modules/Degeneration/Fade
+    modules/Modules/Degeneration/Grit
 )
 
 target_compile_definitions(LostWorld

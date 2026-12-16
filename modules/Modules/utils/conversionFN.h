@@ -139,25 +139,25 @@ inline float linearInterpolation(float readIndex, const float *buffer, int buffe
 // ms == 0 is the limit case (instantaneous): coeff = 1.
 // Non-finite ms is rejected: NaN fails every comparison below and would give a NaN coefficient, and
 // +infinity would give coeff = 0, freezing whatever smoother uses it.
-inline REFCODE_ERROR msToAttackRelease(float ms, unsigned int Fs, float *res)
+inline MODULE_ERROR msToAttackRelease(float ms, unsigned int Fs, float *res)
 {
-    REFCODE_ERROR ret = REFCODE_ERROR::NO_ERROR;
+    MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
     if (res == nullptr)
     {
-        ret = REFCODE_ERROR::NULL_PTR_ERROR;
+        ret = MODULE_ERROR::NULL_PTR_ERROR;
     }
     else if (!std::isfinite(ms))
     {
-        ret = REFCODE_ERROR::PARAMETER_ERROR;
+        ret = MODULE_ERROR::PARAMETER_ERROR;
     }
     else if (ms < -EPSILON)
     {
-        ret = REFCODE_ERROR::PARAMETER_ERROR;
+        ret = MODULE_ERROR::PARAMETER_ERROR;
 
     }
     else if (Fs == 0)
     {
-        ret = REFCODE_ERROR::PARAMETER_ERROR;
+        ret = MODULE_ERROR::PARAMETER_ERROR;
     }
 
     else if (fabs(ms) < EPSILON)
@@ -173,11 +173,11 @@ inline REFCODE_ERROR msToAttackRelease(float ms, unsigned int Fs, float *res)
 
 // Inverse of msToAttackRelease: convert a per-sample smoothing coefficient
 // back to its equivalent time constant in milliseconds.
-inline REFCODE_ERROR attackReleaseToMs(float coeff, unsigned int Fs, float *res)
+inline MODULE_ERROR attackReleaseToMs(float coeff, unsigned int Fs, float *res)
 {
-    if (res == nullptr) return REFCODE_ERROR::NULL_PTR_ERROR;
-    if (Fs == 0) return REFCODE_ERROR::PARAMETER_ERROR;
-    if ((coeff <= 0.0f) || (coeff > 1.0f)) return REFCODE_ERROR::PARAMETER_ERROR;
+    if (res == nullptr) return MODULE_ERROR::NULL_PTR_ERROR;
+    if (Fs == 0) return MODULE_ERROR::PARAMETER_ERROR;
+    if ((coeff <= 0.0f) || (coeff > 1.0f)) return MODULE_ERROR::PARAMETER_ERROR;
 
     if (fabs(coeff - 1.0f) < EPSILON)
     {
@@ -187,7 +187,7 @@ inline REFCODE_ERROR attackReleaseToMs(float coeff, unsigned int Fs, float *res)
     {
         *res = -1000.0f / (Fs * logf(1.0f - coeff));
     }
-    return REFCODE_ERROR::NO_ERROR;
+    return MODULE_ERROR::NO_ERROR;
 }
 
 inline bool isPow2(std::size_t n)

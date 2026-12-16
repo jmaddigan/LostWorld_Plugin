@@ -1,6 +1,6 @@
 #pragma once
 
-// insert lib here: #include "Effect.h" (modules/Effect) - keep it BEFORE JuceHeader.h, see Effect.h
+#include "LostWorld.h"    // modules/LostWorld - keep it BEFORE JuceHeader.h, see LostWorld.h
 #include "Params/ParamTable.h"
 
 #include <array>
@@ -42,23 +42,23 @@ public:
     juce::AudioProcessorValueTreeState apvts;
 
 private:
-    // insert function here: effect memory block, e.g. juce::HeapBlock<std::uint8_t> (declare it BEFORE the effect)
-    // insert lib here: Effect instance
+    juce::HeapBlock<std::uint8_t> lostWorldMemory;   // the effect's buffers, allocated in prepareToPlay
+    LostWorld lostWorld;
 
     // ---- Sending parameter changes to the effect ----
     //
     //   parameter --(parameterChanged)--> changed = true
-    //   processBlock: for every control with changed == true -> effect_Set(ModuleID, ParamID, value)
+    //   processBlock: for every control with changed == true -> lostworld_Set(ModuleID, ParamID, value)
 
-    // One per row of kEffectParams (Params/ParamTable.h)
-    struct EffectControl
+    // One per row of kLostWorldParams (Params/ParamTable.h)
+    struct LostWorldControl
     {
-        const LostWorldParams::EffectParam* info = nullptr;   // ModuleID, ParamID, type
+        const LostWorldParams::LostWorldParam* info = nullptr;   // ModuleID, ParamID, type
         std::atomic<float>* value = nullptr;                  // the parameter's current value
         std::atomic<bool>   changed { true };                 // true = send it on the next block
     };
 
-    std::array<EffectControl, LostWorldParams::kNumEffectParams> controls;
+    std::array<LostWorldControl, LostWorldParams::kNumLostWorldParams> controls;
     std::atomic<bool> anyControlChanged { true };             // processBlock checks only this when nothing moved
 
     void parameterChanged (const juce::String& parameterID, float newValue) override;

@@ -5,6 +5,6 @@
 
 namespace LostWorldParams
 {
-    // Every plugin parameter, with its range and default, in the units effect_Set takes
+    // Every plugin parameter, with its range and default, in the units lostworld_Set takes
     juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 }

@@ -1,21 +1,21 @@
 #pragma once
 
-// Which plugin parameter goes to which effect_Set(ModuleID, ParamID).
+// Which plugin parameter goes to which lostworld_Set(ModuleID, ParamID).
 //
 // To add a parameter:
 //   1. its id in JuceParam (below)
-//   2. its row in kEffectParams (below)
+//   2. its row in kLostWorldParams (below)
 //   3. its range and default in createLayout() (ParamLayout.cpp)
 
 #include <cstddef>
 #include <cstdint>
 
-#include "EffectParam.h"    // modules/Effect: the ModuleID / ParamID enums
+#include "LostWorldParam.h"    // modules/LostWorld: the ModuleID / ParamID enums
 
 namespace LostWorldParams
 {
-    namespace Mod = EffectModuleNS;     // ModuleIDs
-    namespace Fx  = EffectParamNS;      // EFFECT's ParamIDs
+    namespace Mod = LostWorldModuleNS;     // ModuleIDs
+    namespace Fx  = LostWorldParamNS;      // LOSTWORLD's ParamIDs
 
     // ---- JUCE parameter ids ----
     // Saved in sessions and used for host automation: NEVER rename one after a release.
@@ -24,11 +24,11 @@ namespace LostWorldParams
         inline constexpr const char* enable = "enable";
     }
 
-    // ---- Parameter -> effect_Set ----
-    // The 4-byte type effect_Set expects for the param
+    // ---- Parameter -> lostworld_Set ----
+    // The 4-byte type lostworld_Set expects for the param
     enum class Wire : std::uint8_t { F32, U32 };
 
-    struct EffectParam
+    struct LostWorldParam
     {
         const char*   juceParam;  // JuceParam:: above
         std::uint16_t module;     // ModuleID (Mod::)
@@ -36,11 +36,11 @@ namespace LostWorldParams
         Wire          wire;
     };
 
-    inline constexpr EffectParam kEffectParams[] =
+    inline constexpr LostWorldParam kLostWorldParams[] =
     {
         // juceParam           module        param         wire
-        { JuceParam::enable,   Mod::EFFECT,  Fx::ENABLE,   Wire::U32 },
+        { JuceParam::enable,   Mod::LOSTWORLD,  Fx::ENABLE,   Wire::U32 },
     };
 
-    inline constexpr std::size_t kNumEffectParams = sizeof (kEffectParams) / sizeof (kEffectParams[0]);
+    inline constexpr std::size_t kNumLostWorldParams = sizeof (kLostWorldParams) / sizeof (kLostWorldParams[0]);
 }
