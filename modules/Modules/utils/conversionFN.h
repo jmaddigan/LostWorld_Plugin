@@ -112,24 +112,6 @@ inline float cubicInterpolation(float readIndex, const float *buffer, int buffer
     return cubicInterpolation(index0, readIndex - static_cast<float>(index0), buffer, bufferLength);
 }
 
-// 2-point linear interpolation of a fractional read position into a circular
-// buffer of length bufferLength. readIndex must already be wrapped into
-// [0, bufferLength); only the +1 tap around it is wrapped here.
-inline float linearInterpolation(float readIndex, const float *buffer, int bufferLength)
-{
-    int index0     = static_cast<int>(floor(readIndex));
-    int indexPlus1 = index0 + 1;
-
-    if (indexPlus1 >= bufferLength) indexPlus1 -= bufferLength;
-
-    float frac = readIndex - static_cast<float>(index0);
-
-    float y0 = buffer[index0];
-    float y1 = buffer[indexPlus1];
-
-    return y0 + frac * (y1 - y0);
-}
-
 #ifndef EPSILON
 #define EPSILON 1e-6f
 #endif

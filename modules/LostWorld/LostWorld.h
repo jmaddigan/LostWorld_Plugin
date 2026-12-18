@@ -45,20 +45,30 @@ class LostWorld {
     MODULE_ERROR lostworldParam_set(uint16_t ParamID, size_t data_length, void* data);
     MODULE_ERROR delayParam_set(uint16_t subModuleID, uint16_t ParamID, size_t data_length, void* data);
     MODULE_ERROR set_enable(size_t data_length, void* data);
+    MODULE_ERROR set_mix(size_t data_length, void* data);
+    MODULE_ERROR headroomParam_set(uint16_t ParamID, size_t data_length, void* data);
 
     MODULE_ERROR lostworld_do_get(uint16_t ModuleID, uint16_t subModuleID, uint16_t ParamID, size_t data_length, void* data);
     MODULE_ERROR lostworldParam_get(uint16_t ParamID, size_t data_length, void* data);
     MODULE_ERROR delayParam_get(uint16_t subModuleID, uint16_t ParamID, size_t data_length, void* data);
     MODULE_ERROR get_enable(size_t data_length, void* data);
+    MODULE_ERROR get_mix(size_t data_length, void* data);
 
     uint32_t enable        = 0;
     // uint32_t m_initialised = 0; // 1 after a successful lostworld_Init
     size_t   m_maxNspc     = 0;
 
+    // ---- Wet / dry ----
+    static constexpr float MIX_SMOOTHING_MS = 5.0f;   // time constant of the mix smoothing
+
+    float  m_mix        = 1.0f;   // MIX as set
+    float  m_mixCurrent = 0.0f;   // the mix in force: glides to m_mix (or 0 while disabled), per sample
+    float  m_mixAlpha   = 0.0f;   // stepResponse's alpha (share of the old value kept), from MIX_SMOOTHING_MS
+    float* m_dry[LOSTWORLD_NB_CHANNELS_MAX] = {};   // the input before HEADROOM, maxNspc samples per channel
+
     // ---- Modules: one instance per channel for the mono ones ----
     Gain m_headroom[LOSTWORLD_NB_CHANNELS_MAX];
     Delay m_delay[LOSTWORLD_NB_CHANNELS_MAX];
-    //Gain m_gain[LOSTWORLD_NB_CHANNELS_MAX];
 };
 
 #endif //LOSTWORLD_H

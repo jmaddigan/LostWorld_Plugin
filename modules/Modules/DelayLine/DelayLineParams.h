@@ -26,7 +26,8 @@ namespace DelayParamNS {
         DELAY_SAMPLES,
         INTERPOLATION_TYPE,
         ALPHA,
-        DEGENERATE_INPUT    // uint32_t: 0 = all repeats degenerated, 1 = live input and all repeats
+        DEGENERATE_INPUT,   // uint32_t: 0 = all repeats degenerated, 1 = live input and all repeats
+        FEEDBACK            // float 0 .. MAX_DELAY_FEEDBACK: the share of each repeat fed back
     };
 }
 using DelayParamNS::DelayParam;

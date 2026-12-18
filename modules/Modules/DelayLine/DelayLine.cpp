@@ -138,7 +138,9 @@ MODULE_ERROR Delay::delayLineParam_set(uint16_t ParamID, size_t data_length, voi
             ret = set_delay_samples(data_length, data);
             break;
 
-        case DelayParam::INTERPOLATION_TYPE:
+        // TODO: INTERPOLATION_TYPE has no setter yet (falls to PARAMID_ERROR)
+
+        case DelayParam::FEEDBACK:
             ret = set_feedback(data_length, data);
             break;
 
@@ -261,7 +263,7 @@ MODULE_ERROR Delay::set_alpha(size_t data_length, void* data)
 MODULE_ERROR Delay::set_feedback(size_t data_length, void* data)
 {
     MODULE_ERROR ret = MODULE_ERROR::NO_ERROR;
-    if (data_length != sizeof(uint32_t))
+    if (data_length != sizeof(feedback))
     {
         ret = MODULE_ERROR::SIZE_ERROR;
     }
@@ -271,11 +273,11 @@ MODULE_ERROR Delay::set_feedback(size_t data_length, void* data)
     }
     else
     {
-        float value = *static_cast<const uint32_t*>(data);
+        float value = *static_cast<const float*>(data);
 
-        if (static_cast<float>(value) > MAX_DELAY_FEEDBACK)
+        // isfinite first: NaN fails both comparisons. Above MAX_DELAY_FEEDBACK would be unstable
+        if (!std::isfinite(value) || value < 0.0f || value > MAX_DELAY_FEEDBACK)
         {
-            // Do not allow unstable feedback
             ret = MODULE_ERROR::PARAMETER_ERROR;
         }
         else
@@ -385,7 +387,7 @@ MODULE_ERROR Delay::delayLineParam_get(uint16_t ParamID, size_t data_length, voi
             ret = get_delay_samples(data_length, data);
             break;
 
-        case DelayParam::INTERPOLATION_TYPE:
+        case DelayParam::FEEDBACK:
             ret = get_feedback(data_length, data);
             break;
 
