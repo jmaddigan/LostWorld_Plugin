@@ -24,6 +24,9 @@ enum class MODULE_ERROR : std::uint32_t {
 #define LEFT_CHANNEL  0
 #define RIGHT_CHANNEL 1
 
+#define ON        1
+#define OFF       0
+
 #if ! defined (TRUE)
 #define TRUE  1
 #endif

@@ -62,19 +62,21 @@ void LostWorldAudioProcessor::sendChangedParams()
 
         const auto& info  = *control.info;
         const float value = control.value->load();
+        MODULE_ERROR ret  = MODULE_ERROR {};
 
         if (info.wire == LostWorldParams::Wire::F32)
         {
             float data = value;
-            // insert lib here: lostworld_Set (info.module, info.param, sizeof (data), &data)
-            juce::ignoreUnused (data);
+            ret = lostWorld.lostworld_Set (info.module, info.subModule, info.param, sizeof (data), &data);
         }
         else
         {
             auto data = static_cast<std::uint32_t> (juce::roundToInt (value));
-            // insert lib here: lostworld_Set (info.module, info.param, sizeof (data), &data)
-            juce::ignoreUnused (data);
+            ret = lostWorld.lostworld_Set (info.module, info.subModule, info.param, sizeof (data), &data);
         }
+
+        jassert (ret == MODULE_ERROR {});   // the effect refused this value: check its range against ParamLayout.cpp
+        juce::ignoreUnused (ret);
     }
 }
 

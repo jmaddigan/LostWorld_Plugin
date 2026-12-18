@@ -9,3 +9,4 @@ out/
 # scripts/build.sh -d and scripts/package.sh
 /delivery/
 /dist/
+/temp/
